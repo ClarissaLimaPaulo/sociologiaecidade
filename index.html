@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Images of São Paulo</title>
+<title>Sociologia e a Cidade (em fotos)</title>
 <style>
   body { margin:0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; background:#0f1115; color:#e7e9ee; }
   .wrap { display:flex; gap:32px; padding:32px; align-items:flex-start; flex-wrap:wrap; }
@@ -33,7 +33,7 @@
   .player { display:none; align-items:center; gap:10px; margin:16px 0 24px; padding:10px 12px; background:#1a1d26; border-radius:8px; }
   .player button { font-family:inherit; background:#2f3a52; color:#e7e9ee; border:none; border-radius:6px; width:32px; height:32px; cursor:pointer; font-size:14px; flex-shrink:0; }
   .player button:hover { background:#3d4a68; }
-  .player-info { font-size:13px; color:#c4c9d4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .player-info { font-size:13px; color:#c4c9d4; line-height:1.4; }
 </style>
 </head>
 <body>
@@ -246,7 +246,14 @@ playToggle.addEventListener('click', () => { audio.paused ? audio.play() : audio
 audio.addEventListener('play', () => setPlayIcon(true));
 audio.addEventListener('pause', () => setPlayIcon(false));
 audio.addEventListener('error', () => {
-  if (audio.getAttribute('src')) playerInfo.textContent = 'Não foi possível carregar a música (' + audio.getAttribute('src') + ')';
+  const src = audio.getAttribute('src');
+  if (!src) return;
+  playerInfo.textContent = 'Não foi possível carregar a música (' + src + ')';
+  fetch(src, { method: 'HEAD' }).then(r => {
+    playerInfo.textContent = r.ok
+      ? 'O arquivo ' + src + ' existe, mas o navegador não consegue tocar este formato. Converta para .mp3.'
+      : 'Arquivo não encontrado (erro ' + r.status + '): ' + src + '. Confira o nome e a pasta no GitHub.';
+  }).catch(() => {});
 });
 
 document.querySelectorAll('.distrito').forEach(p => {
